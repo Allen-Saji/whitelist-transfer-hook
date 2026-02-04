@@ -41,9 +41,6 @@ pub struct TransferHook<'info> {
     )]
     pub extra_account_meta_list: UncheckedAccount<'info>,
 
-    /// The per-user whitelist PDA.
-    /// If this account exists and deserializes correctly, the owner is whitelisted.
-    /// The PDA is resolved dynamically by the ExtraAccountMeta mechanism.
     #[account(
         seeds = [b"whitelist", owner.key().as_ref()],
         bump = whitelist_entry.bump,
@@ -53,23 +50,14 @@ pub struct TransferHook<'info> {
 
 impl<'info> TransferHook<'info> {
     pub fn transfer_hook(&self, _amount: u64) -> Result<()> {
-        // 1. Verify this is being called within a transfer (not standalone)
         self.check_is_transferring()?;
-
-        // 2. If we reach here, the whitelist_entry account was successfully validated
-        //    by Anchor's constraint checks (seeds + deserialization).
-        //    If the PDA didn't exist, the transaction would have already failed
-        //    because the account couldn't be deserialized as WhitelistEntry.
         msg!(
             "Transfer allowed: {} is whitelisted",
             self.owner.key()
         );
-
         Ok(())
     }
 
-    /// Verify the source token account has the `transferring` flag set,
-    /// which proves this is being invoked as part of a Token-2022 transfer.
     fn check_is_transferring(&self) -> Result<()> {
         let source_token_info = self.source_token.to_account_info();
         let mut account_data_ref: RefMut<&mut [u8]> =

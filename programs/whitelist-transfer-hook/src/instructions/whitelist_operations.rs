@@ -3,8 +3,6 @@ use anchor_lang::prelude::*;
 use crate::errors::WhitelistError;
 use crate::states::{Config, WhitelistEntry};
 
-// ─── Add to Whitelist ───
-
 #[derive(Accounts)]
 #[instruction(address: Pubkey)]
 pub struct AddToWhitelist<'info> {
@@ -42,8 +40,6 @@ impl<'info> AddToWhitelist<'info> {
     }
 }
 
-// ─── Remove from Whitelist ───
-
 #[derive(Accounts)]
 #[instruction(address: Pubkey)]
 pub struct RemoveFromWhitelist<'info> {
@@ -71,7 +67,6 @@ pub struct RemoveFromWhitelist<'info> {
 
 impl<'info> RemoveFromWhitelist<'info> {
     pub fn remove_from_whitelist(&mut self, address: Pubkey) -> Result<()> {
-        // The `close = admin` constraint handles closing the account and refunding rent
         msg!("Address removed from whitelist: {}", address);
         Ok(())
     }
